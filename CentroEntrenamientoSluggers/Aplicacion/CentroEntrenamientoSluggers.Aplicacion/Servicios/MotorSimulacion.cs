@@ -47,7 +47,7 @@ public sealed class MotorSimulacion : IMotorSimulacion
                 var jugador = new Jugador(contadorJugadores, reloj, numeroJaula);
                 var jaula = jaulas[numeroJaula - 1];
 
-                ProcesarLlegada(reloj, jugador, jaula, configuracion, colaEventos, ref totalPerdidos);
+                ProcesarLlegada(reloj, jugador, jaula, jaulas, configuracion, colaEventos, ref totalPerdidos);
             }
             else if (eventoActual.Tipo == TipoEvento.FinServicio && eventoActual.NumeroJaula.HasValue)
             {
@@ -102,6 +102,7 @@ public sealed class MotorSimulacion : IMotorSimulacion
         double relojActual,
         Jugador jugador,
         Jaula jaula,
+        IReadOnlyList<Jaula> jaulas,
         ConfiguracionSimulacion configuracion,
         PriorityQueue<Evento, double> colaEventos,
         ref int totalPerdidos)
@@ -114,6 +115,12 @@ public sealed class MotorSimulacion : IMotorSimulacion
 
         if (jaula.FilaEspera.Count >= configuracion.UmbralAbandonoFila)
         {
+            // Condición aislada para el Escenario A: si la fila de la Jaula 1 o 2 está llena, intenta redirigir a la Jaula 3.
+            if (IntentarRedirigirAJaula3(relojActual, jugador, jaula, jaulas, configuracion, colaEventos))
+            {
+                return;
+            }
+
             jugador.Estado = EstadoJugador.Abandono;
             totalPerdidos++;
             return;
@@ -121,6 +128,44 @@ public sealed class MotorSimulacion : IMotorSimulacion
 
         jugador.Estado = EstadoJugador.EnEspera;
         jaula.FilaEspera.Enqueue(jugador);
+    }
+
+    /// <summary>
+    /// Condición aislada del Escenario A (Flexibilidad de Maquinaria):
+    /// Si está activado, permite atender en la Jaula 3 a jugadores de las Jaulas 1 o 2 cuando su fila está llena,
+    /// siempre que la Jaula 3 esté libre o tenga espacio en su propia fila.
+    /// </summary>
+    private bool IntentarRedirigirAJaula3(
+        double relojActual,
+        Jugador jugador,
+        Jaula jaulaPreferida,
+        IReadOnlyList<Jaula> jaulas,
+        ConfiguracionSimulacion configuracion,
+        PriorityQueue<Evento, double> colaEventos)
+    {
+        if (!configuracion.HabilitarFlexibilidadJaula3 || jaulaPreferida.Numero == 3)
+        {
+            return false;
+        }
+
+        var jaula3 = jaulas[2];
+
+        if (!jaula3.EstaOcupada)
+        {
+            jugador.JaulaAsignada = jaula3.Numero;
+            IniciarServicio(relojActual, jugador, jaula3, configuracion, colaEventos);
+            return true;
+        }
+
+        if (jaula3.FilaEspera.Count < configuracion.UmbralAbandonoFila)
+        {
+            jugador.JaulaAsignada = jaula3.Numero;
+            jugador.Estado = EstadoJugador.EnEspera;
+            jaula3.FilaEspera.Enqueue(jugador);
+            return true;
+        }
+
+        return false;
     }
 
     private void ProcesarFinalizacionServicio(

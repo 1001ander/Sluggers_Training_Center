@@ -4,50 +4,57 @@ using CentroEntrenamientoSluggers.Dominio.Modelos;
 namespace CentroEntrenamientoSluggers.Consola;
 
 /// <summary>
-/// Coordina la ejecución de la simulación y la presentación de resultados en consola.
+/// Coordina la ejecución de réplicas múltiples y la comparación entre el Modelo Base y el Escenario A.
 /// </summary>
 public sealed class AplicacionConsola
 {
-    private readonly IMotorSimulacion _motorSimulacion;
+    private readonly IServicioExperimentoSimulacion _servicioExperimento;
 
-    public AplicacionConsola(IMotorSimulacion motorSimulacion)
+    public AplicacionConsola(IServicioExperimentoSimulacion servicioExperimento)
     {
-        _motorSimulacion = motorSimulacion ?? throw new ArgumentNullException(nameof(motorSimulacion));
+        _servicioExperimento = servicioExperimento ?? throw new ArgumentNullException(nameof(servicioExperimento));
     }
 
     public void Ejecutar(ConfiguracionSimulacion configuracion)
     {
         ArgumentNullException.ThrowIfNull(configuracion);
 
-        var resultado = _motorSimulacion.Ejecutar(configuracion);
-        MostrarResultados(resultado);
+        var comparacion = _servicioExperimento.CompararEscenarios(configuracion);
+        MostrarComparacion(comparacion);
     }
 
-    private static void MostrarResultados(ResultadoSimulacion resultado)
+    private static void MostrarComparacion(ResultadoComparacionEscenarios comparacion)
     {
-        Console.WriteLine("=================================================================");
-        Console.WriteLine("           CENTRO DE ENTRENAMIENTO SLUGGERS - SIMULACIÓN 1       ");
-        Console.WriteLine("=================================================================");
-        Console.WriteLine($"Semilla utilizada      : {resultado.SemillaUtilizada}");
-        Console.WriteLine($"Duración programada    : {resultado.DuracionProgramadaMinutos:F2} min");
-        Console.WriteLine($"Duración real (cierre) : {resultado.DuracionRealMinutos:F2} min");
-        Console.WriteLine("-----------------------------------------------------------------");
-        Console.WriteLine($"Clientes que llegaron  : {resultado.TotalLlegadas}");
-        Console.WriteLine($"Clientes atendidos     : {resultado.TotalAtendidos}");
-        Console.WriteLine($"Clientes perdidos      : {resultado.TotalPerdidos}");
-        Console.WriteLine($"Porcentaje deserción   : {resultado.PorcentajeDesercion:F2} %");
-        Console.WriteLine("-----------------------------------------------------------------");
-        Console.WriteLine("Indicadores por jaula:");
-        Console.WriteLine("Jaula | Velocidad | Atendidos | Espera prom. (min) | Utilización (%)");
-        Console.WriteLine("------+-----------+-----------+--------------------+----------------");
+        var modeloBase = comparacion.ModeloBase;
+        var escenarioA = comparacion.EscenarioA;
 
-        foreach (var jaula in resultado.ResultadosPorJaula)
+        Console.WriteLine("=====================================================================================================");
+        Console.WriteLine("       CENTRO DE ENTRENAMIENTO SLUGGERS - COMPARACIÓN MODELO BASE VS ESCENARIO A (50 RÉPLICAS)       ");
+        Console.WriteLine("=====================================================================================================");
+        Console.WriteLine($"Réplicas por escenario : {modeloBase.CantidadReplicas}");
+        Console.WriteLine($"Semilla inicial        : {modeloBase.SemillaInicial}");
+        Console.WriteLine("Nivel de confianza     : 95 %");
+        Console.WriteLine("-----------------------------------------------------------------------------------------------------");
+        Console.WriteLine(
+            $"{"Indicador",-29} | {"Modelo Base (IC 95%)",-29} | {"Escenario A (IC 95%)",-29} | {"Dif. (A-Base)",13}");
+        Console.WriteLine(
+            "------------------------------+-------------------------------+-------------------------------+--------------");
+
+        for (int i = 0; i < modeloBase.Indicadores.Count; i++)
         {
+            var indBase = modeloBase.Indicadores[i];
+            var indA = escenarioA.Indicadores[i];
+            double diferencia = indA.Promedio - indBase.Promedio;
+
+            string etiqueta = $"{indBase.NombreIndicador} ({indBase.Unidad})";
+            string textoBase = $"{indBase.Promedio,6:F2} [{indBase.LimiteInferior,6:F2}, {indBase.LimiteSuperior,6:F2}]";
+            string textoA = $"{indA.Promedio,6:F2} [{indA.LimiteInferior,6:F2}, {indA.LimiteSuperior,6:F2}]";
+            string textoDif = $"{diferencia:+0.00;-0.00;0.00}";
+
             Console.WriteLine(
-                $"  {jaula.NumeroJaula,-3} | {jaula.VelocidadMph,5} mph | {jaula.ClientesAtendidos,9} | {jaula.TiempoPromedioEsperaMinutos,18:F2} | {jaula.PorcentajeUtilizacion,14:F2}");
+                $"{etiqueta,-29} | {textoBase,-29} | {textoA,-29} | {textoDif,13}");
         }
 
-        Console.WriteLine("=================================================================");
+        Console.WriteLine("=====================================================================================================");
     }
 }
-
