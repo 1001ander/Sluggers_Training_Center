@@ -7,15 +7,9 @@ int cantidadReplicas = args.Length > 0 && int.TryParse(args[0], out int replicas
     ? replicasArgumento
     : 50;
 
-int semilla = args.Length > 1 && int.TryParse(args[1], out int semillaArgumento)
-    ? semillaArgumento
-    : 12345;
-
-var configuracion = new ConfiguracionSimulacion
-{
-    CantidadReplicas = cantidadReplicas,
-    Semilla = semilla
-};
+var configuracion = args.Length > 1 && int.TryParse(args[1], out int semillaArgumento)
+    ? new ConfiguracionSimulacion { CantidadReplicas = cantidadReplicas, Semilla = semillaArgumento }
+    : new ConfiguracionSimulacion { CantidadReplicas = cantidadReplicas };
 
 var servicioEstadistico = new ServicioEstadistico();
 var servicioExperimento = new ServicioExperimentoSimulacion(

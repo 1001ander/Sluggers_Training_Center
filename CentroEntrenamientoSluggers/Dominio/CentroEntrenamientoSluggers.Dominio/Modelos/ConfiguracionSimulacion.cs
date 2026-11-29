@@ -11,7 +11,7 @@ public sealed class ConfiguracionSimulacion
     public double TiempoServicioModaMinutos { get; init; } = 15.0;
     public double TiempoServicioMaximoMinutos { get; init; } = 20.0;
     public int UmbralAbandonoFila { get; init; } = 5;
-    public int Semilla { get; init; } = 12345;
+    public int Semilla { get; init; } = unchecked((int)DateTime.Now.Ticks);
     public int CantidadReplicas { get; init; } = 50;
 
     /// <summary>
