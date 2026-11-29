@@ -8,7 +8,7 @@ namespace CentroEntrenamientoSluggers.Aplicacion.Servicios;
 /// </summary>
 public sealed class ServicioEstadistico : IServicioEstadistico
 {
-    // Cuantil normal estándar bilateral para 95% de confianza (alpha/2 = 0.025).
+   
     private const double ValorCriticoNormal95 = 1.959963984540054;
 
     public EstadisticaIndicador CalcularEstadistica(string nombreIndicador, string unidad, IReadOnlyList<double> valores)
