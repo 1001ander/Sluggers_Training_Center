@@ -1,5 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Aplicacion\CentroEntrenamientoSluggers.Aplicacion\CentroEntrenamientoSluggers.Aplicacion.csproj" />
+    <ProjectReference Include="..\..\..\Infraestructura\CentroEntrenamientoSluggers.Infraestructura\CentroEntrenamientoSluggers.Infraestructura.csproj" />
+    <ProjectReference Include="..\..\..\Dominio\CentroEntrenamientoSluggers.Dominio\CentroEntrenamientoSluggers.Dominio.csproj" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
