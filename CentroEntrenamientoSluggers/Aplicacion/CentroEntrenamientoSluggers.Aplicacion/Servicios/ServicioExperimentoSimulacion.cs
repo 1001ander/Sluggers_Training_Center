@@ -52,7 +52,15 @@ public sealed class ServicioExperimentoSimulacion : IServicioExperimentoSimulaci
 
             var generador = _crearGenerador(semillaReplica);
             var motor = new MotorSimulacion(generador);
-            resultadosIndividuales.Add(motor.Ejecutar(configuracionReplica));
+            var resultadoReplica = motor.Ejecutar(configuracionReplica);
+
+            if (resultadoReplica.TotalLlegadas != resultadoReplica.TotalAtendidos + resultadoReplica.TotalPerdidos)
+            {
+                throw new InvalidOperationException(
+                    $"Inconsistencia en la réplica {i + 1}: llegados ({resultadoReplica.TotalLlegadas}) != atendidos ({resultadoReplica.TotalAtendidos}) + perdidos ({resultadoReplica.TotalPerdidos}).");
+            }
+
+            resultadosIndividuales.Add(resultadoReplica);
         }
 
         var indicadores = new List<EstadisticaIndicador>
@@ -84,7 +92,31 @@ public sealed class ServicioExperimentoSimulacion : IServicioExperimentoSimulaci
             _servicioEstadistico.CalcularEstadistica(
                 "Tasa de deserción",
                 "%",
-                resultadosIndividuales.Select(r => r.PorcentajeDesercion).ToList())
+                resultadosIndividuales.Select(r => r.PorcentajeDesercion).ToList()),
+            _servicioEstadistico.CalcularEstadistica(
+                "Clientes que llegaron",
+                "cant.",
+                resultadosIndividuales.Select(r => (double)r.TotalLlegadas).ToList()),
+            _servicioEstadistico.CalcularEstadistica(
+                "Clientes atendidos (total)",
+                "cant.",
+                resultadosIndividuales.Select(r => (double)r.TotalAtendidos).ToList()),
+            _servicioEstadistico.CalcularEstadistica(
+                "Clientes atendidos Jaula 1",
+                "cant.",
+                resultadosIndividuales.Select(r => (double)r.ResultadosPorJaula[0].ClientesAtendidos).ToList()),
+            _servicioEstadistico.CalcularEstadistica(
+                "Clientes atendidos Jaula 2",
+                "cant.",
+                resultadosIndividuales.Select(r => (double)r.ResultadosPorJaula[1].ClientesAtendidos).ToList()),
+            _servicioEstadistico.CalcularEstadistica(
+                "Clientes atendidos Jaula 3",
+                "cant.",
+                resultadosIndividuales.Select(r => (double)r.ResultadosPorJaula[2].ClientesAtendidos).ToList()),
+            _servicioEstadistico.CalcularEstadistica(
+                "Clientes perdidos",
+                "cant.",
+                resultadosIndividuales.Select(r => (double)r.TotalPerdidos).ToList())
         };
 
         return new ResultadoMultiplesReplicas

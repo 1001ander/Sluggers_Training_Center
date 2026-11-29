@@ -28,17 +28,17 @@ public sealed class AplicacionConsola
         var modeloBase = comparacion.ModeloBase;
         var escenarioA = comparacion.EscenarioA;
 
-        Console.WriteLine("=====================================================================================================");
-        Console.WriteLine("       CENTRO DE ENTRENAMIENTO SLUGGERS - COMPARACIÓN MODELO BASE VS ESCENARIO A (50 RÉPLICAS)       ");
-        Console.WriteLine("=====================================================================================================");
+        Console.WriteLine("===========================================================================================================");
+        Console.WriteLine("          CENTRO DE ENTRENAMIENTO SLUGGERS - COMPARACIÓN MODELO BASE VS ESCENARIO A (50 RÉPLICAS)          ");
+        Console.WriteLine("===========================================================================================================");
         Console.WriteLine($"Réplicas por escenario : {modeloBase.CantidadReplicas}");
         Console.WriteLine($"Semilla inicial        : {modeloBase.SemillaInicial}");
         Console.WriteLine("Nivel de confianza     : 95 %");
-        Console.WriteLine("-----------------------------------------------------------------------------------------------------");
+        Console.WriteLine("-----------------------------------------------------------------------------------------------------------");
         Console.WriteLine(
-            $"{"Indicador",-29} | {"Modelo Base (IC 95%)",-29} | {"Escenario A (IC 95%)",-29} | {"Dif. (A-Base)",13}");
+            $"{"Indicador",-35} | {"Modelo Base (IC 95%)",-29} | {"Escenario A (IC 95%)",-29} | {"Dif. (A-Base)",13}");
         Console.WriteLine(
-            "------------------------------+-------------------------------+-------------------------------+--------------");
+            "------------------------------------+-------------------------------+-------------------------------+--------------");
 
         for (int i = 0; i < modeloBase.Indicadores.Count; i++)
         {
@@ -52,9 +52,9 @@ public sealed class AplicacionConsola
             string textoDif = $"{diferencia:+0.00;-0.00;0.00}";
 
             Console.WriteLine(
-                $"{etiqueta,-29} | {textoBase,-29} | {textoA,-29} | {textoDif,13}");
+                $"{etiqueta,-35} | {textoBase,-29} | {textoA,-29} | {textoDif,13}");
         }
 
-        Console.WriteLine("=====================================================================================================");
+        Console.WriteLine("===========================================================================================================");
     }
 }
